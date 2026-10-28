@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "171017822855",
+    "project_id": "course-assistant-30baa",
+    "storage_bucket": "course-assistant-30baa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:171017822855:android:fcf58bedd530a692414e22",
+        "android_client_info": {
+          "package_name": "com.example.omkar.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCzYHjkvMobE2b6iBpYYxNGdSAwzp6LiRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
