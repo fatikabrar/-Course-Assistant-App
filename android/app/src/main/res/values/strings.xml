@@ -1,5 +1,32 @@
 <resources>
-    <string name="app_name">Fatik\'s Academy</string>
+    <string name="app_name">Fatih\'s Academy</string>
     <string name="title_activity_courses">CoursesActivity</string>
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="recover_password">Recover Password</string>
+    <string name="forgot_password_instruction">Enter your registered email below to receive code parameters.</string>
+    <string name="email_address">Email Address</string>
+    <string name="initiate_recovery">Initiate Recovery</string>
+
+    <!-- Courses screen: tabs and menus -->
+    <string name="tab_courses">Courses</string>
+    <string name="tab_cloud_courses">Cloud Courses</string>
+    <string name="menu_refresh">Refresh</string>
+    <string name="menu_sort_by_name">Sort by name</string>
+    <string name="menu_open">Open</string>
+    <string name="menu_delete">Delete</string>
+    <string name="more_options">More options</string>
+    <string name="delete_course_title">Delete course?</string>
+    <string name="delete_course_message">%1$s will be removed from this device, along with its students and attendance. The cloud copy is not affected.</string>
+    <string name="course_deleted">Course deleted</string>
+    <string name="courses_refreshed">Course list refreshed</string>
+    <string name="cloud_courses_empty">No courses found in the cloud</string>
+    <string name="cloud_courses_failed">Could not load cloud courses</string>
+    <string name="cloud_course_info">%1$s (cloud copy)</string>
+    <string name="cancel">Cancel</string>
+    <string name="enter_student_id">Enter Student ID</string>
+    <string name="search">Search</string>
+    <string name="id">ID</string>
+    <string name="insem">In-Sem</string>
+    <string name="endsem">End-Sem</string>
+    <string name="attendance">Attendance</string>
 </resources>

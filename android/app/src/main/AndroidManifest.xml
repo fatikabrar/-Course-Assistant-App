@@ -13,18 +13,27 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:theme="@style/AppTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".CoursesActivity" />
-        <activity android:name=".CourseActivity" />
+
+        <!-- Course list screen -->
+        <activity
+            android:name=".CoursesActivity"
+            android:exported="false" />
+
+        <!-- Course detail screen (opened when a course is tapped) -->
+        <activity
+            android:name=".CourseActivity"
+            android:exported="false" />
+
         <activity
             android:name=".ForgotPasswordActivity"
             android:exported="false"

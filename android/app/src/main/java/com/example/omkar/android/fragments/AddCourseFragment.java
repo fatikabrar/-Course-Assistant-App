@@ -1,141 +1,136 @@
 package com.example.omkar.android.fragments;
 
-import android.app.Fragment;
+import android.content.Context;
 import android.os.Bundle;
-import androidx.annotation.Nullable;
+import android.text.TextUtils;
 import android.util.Log;
-import android.util.Patterns;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.EditText;
 import android.widget.Toast;
 
-import com.example.omkar.android.CoursesActivity;
-import com.example.omkar.android.R;
-import com.example.omkar.android.models.Course;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
-/**
- * Created by omkar on 12-Mar-18.
- */
+import com.example.omkar.android.R;
+import com.example.omkar.android.helpers.DatabaseHelper;
+import com.example.omkar.android.models.Course;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class AddCourseFragment extends Fragment {
 
-    // view of fragment
-    View view;
-    private EditText mCourseNameEditText;
-    private EditText mCourseCodeEditText;
-    private EditText mStudentCountEditText;
-    private EditText mEmailCrEditText;
-    private EditText mEmailTaEditText;
-    private Course mCourse;
+    private static final String TAG = "AddCourse";
 
+    private TextInputEditText courseNameEdit, courseCodeEdit, studentCountEdit, emailCrEdit, emailTaEdit;
 
+    public AddCourseFragment() {
+        // Required empty public constructor
+    }
+
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        view = inflater.inflate(R.layout.fragment_add_course, container, false);
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_add_course, container, false);
 
-        View saveButton = view.findViewById(R.id.saveCourseButton);
-        saveButton.setOnClickListener(v -> saveCourse());
+        courseNameEdit = view.findViewById(R.id.courseNameEdit);
+        courseCodeEdit = view.findViewById(R.id.courseCodeEdit);
+        studentCountEdit = view.findViewById(R.id.studentCountEdit);
+        emailCrEdit = view.findViewById(R.id.emailCrEdit);
+        emailTaEdit = view.findViewById(R.id.emailTaEdit);
+
+        MaterialButton saveButton = view.findViewById(R.id.saveCourseButton);
+        saveButton.setOnClickListener(v -> {
+            Log.d(TAG, "Save button tapped");
+            saveCourse();
+        });
 
         return view;
     }
 
-
-
-    @Override
-    public void onActivityCreated(@Nullable Bundle savedInstanceState) {
-        super.onActivityCreated(savedInstanceState);
-    }
-
-
-    /**
-     * Create and save Course object
-     */
     private void saveCourse() {
-        // get value from input fields
-        mCourseNameEditText = view.findViewById(R.id.courseNameEdit);
-        mCourseCodeEditText = view.findViewById(R.id.courseCodeEdit);
-        mStudentCountEditText = view.findViewById(R.id.studentCountEdit);
-        mEmailCrEditText = view.findViewById(R.id.emailCrEdit);
-        mEmailTaEditText = view.findViewById(R.id.emailTaEdit);
+        String name = getText(courseNameEdit);
+        String code = getText(courseCodeEdit);
+        String countText = getText(studentCountEdit);
+        String emailCr = getText(emailCrEdit);
+        String emailTa = getText(emailTaEdit);
 
-        if (mCourseNameEditText.getText().toString().equals("") || mStudentCountEditText.getText().toString().equals("") || mCourseCodeEditText.getText().toString().equals("") || mEmailCrEditText.getText().toString().equals("") || mEmailTaEditText.getText().toString().equals("")) {
-            Toast.makeText(getActivity(), "Please fill all fields", Toast.LENGTH_SHORT).show();
-        }
-        else {
-            if (Patterns.EMAIL_ADDRESS.matcher(mEmailCrEditText.getText()).matches() && Patterns.EMAIL_ADDRESS.matcher(mEmailTaEditText.getText()).matches()) {
-                // create Course object
-                mCourse = new Course(mCourseNameEditText.getText().toString(), mCourseCodeEditText.getText().toString(), Integer.parseInt(mStudentCountEditText.getText().toString()), mEmailCrEditText.getText().toString(), mEmailTaEditText.getText().toString());
-                // save object in Courses Activity
-                ((CoursesActivity)getActivity()).insertNewCourse(mCourse);
-                // return back
-                getActivity().onBackPressed();
-            }
-            else {
-                Toast.makeText(getActivity(), "Please fill a valid email address", Toast.LENGTH_SHORT).show();
-            }
-        }
-    }
-
-
-    /**
-     * Inflate menu items into views
-     * @param menu menu xml
-     * @param inflater inflater obj
-     */
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        inflater.inflate(R.menu.menu, menu);
-        super.onCreateOptionsMenu(menu, inflater);
-    }
-
-
-    /**
-     * Toolbar Item selection Handler
-     * @param item in toolbar
-     * @return true: to hold and exit, false: to fall through
-     */
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == android.R.id.home) {
-            getActivity().onBackPressed();
-            return true;
-        } else if (id == R.id.save) {
-            // Save course
-            saveCourse();
-            return true;
+        if (TextUtils.isEmpty(name) || TextUtils.isEmpty(code) || TextUtils.isEmpty(countText)) {
+            Toast.makeText(requireContext(), "Enter course name, code and student count", Toast.LENGTH_LONG).show();
+            return;
         }
 
-        return super.onOptionsItemSelected(item);
+        int studentCount;
+        try {
+            studentCount = Integer.parseInt(countText);
+        } catch (NumberFormatException e) {
+            Toast.makeText(requireContext(), "Student count must be a number", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (studentCount <= 0) {
+            Toast.makeText(requireContext(), "Student count must be greater than 0", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        try {
+            DatabaseHelper databaseHelper = DatabaseHelper.getInstance(requireContext());
+
+            // 1) Local save (unchanged)
+            Course course = new Course(name,code, studentCount, emailCr, emailTa);
+            databaseHelper.insertCourse(course);
+
+            // 2) Cloud save
+            saveToFirebase(name,code,  studentCount, emailCr, emailTa);
+
+            Toast.makeText(requireContext(), "Course saved", Toast.LENGTH_SHORT).show();
+
+            courseNameEdit.setText("");
+            courseCodeEdit.setText("");
+            studentCountEdit.setText("");
+            emailCrEdit.setText("");
+            emailTaEdit.setText("");
+        } catch (Exception e) {
+            Log.e(TAG, "Saving course failed", e);
+            Toast.makeText(requireContext(), "Save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
+    private void saveToFirebase(String code, String name, int studentCount,
+                                String emailCr, String emailTa) {
+        final Context appContext = requireContext().getApplicationContext();
 
-        Log.d("RESUME ADD COURSE FRAG", "IN");
+        // Firebase keys can't contain . # $ [ ] /
+        String key = code.replaceAll("[.#$\\[\\]/]", "_");
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("mCourseCode", code);
+        data.put("mCourseName", name);
+        data.put("mStudentCount", studentCount);
+        data.put("mDayCount", 0);
+        data.put("mEmailCr", emailCr);
+        data.put("mEmailTa", emailTa);
+
+        DatabaseReference ref = FirebaseDatabase.getInstance().getReference("courses");
+        ref.child(key).setValue(data)
+                .addOnSuccessListener(unused -> {
+                    Log.d(TAG, "Cloud save OK: " + key);
+                    Toast.makeText(appContext, "Cloud save OK", Toast.LENGTH_SHORT).show();
+                })
+                .addOnFailureListener(e -> {
+                    Log.e(TAG, "Cloud save failed", e);
+                    Toast.makeText(appContext, "Cloud save failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        Log.d("DESTROY ADD COURSE FRAG", "IN");
-        // Reset Courses Activity Toolbar
-        ((CoursesActivity)getActivity()).setDrawerLocked(false);
-        ((CoursesActivity)getActivity()).initToolbar("Courses", R.drawable.ic_menu);
-        ((CoursesActivity)getActivity()).setFabHidden(false);
-        ((CoursesActivity)getActivity()).setViewHidden(false, R.color.background);
+    private String getText(TextInputEditText editText) {
+        return editText.getText() == null ? "" : editText.getText().toString().trim();
     }
 }
-
-
-
-

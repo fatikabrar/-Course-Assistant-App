@@ -1,7 +1,7 @@
 package com.example.omkar.android.fragments;
 
 import android.app.Activity;
-import android.app.Fragment;
+import androidx.fragment.app.Fragment;
 import android.database.Cursor;
 import android.os.AsyncTask;
 import android.os.Bundle;
@@ -130,7 +130,7 @@ public class BackupFragment extends Fragment {
                         // get row attributes for a course and instantiate a object for these
                         int studentCount = coursesCursor.getInt(2);
                         String courseCode = coursesCursor.getString(0);
-                        Course course = new Course(coursesCursor.getString(0), coursesCursor.getString(1), studentCount, coursesCursor.getString(3), coursesCursor.getString(4));
+                        Course course = new Course(coursesCursor.getString(1), coursesCursor.getString(0), studentCount, coursesCursor.getString(3), coursesCursor.getString(4));
                         course.setmDayCount(coursesCursor.getInt(5));
 
                         // fill array list of Students for a course

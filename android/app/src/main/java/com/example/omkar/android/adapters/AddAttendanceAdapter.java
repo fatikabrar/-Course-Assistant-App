@@ -1,14 +1,15 @@
 package com.example.omkar.android.adapters;
 
 import android.app.Activity;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.example.omkar.android.R;
 import com.example.omkar.android.fragments.AddAttendanceFragment;
@@ -31,7 +32,6 @@ public class AddAttendanceAdapter extends ArrayAdapter<AddAttendanceFragment.Stu
         super(context, 0, studentAttendancesList);
     }
 
-
     @NonNull
     @Override
     public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -39,11 +39,11 @@ public class AddAttendanceAdapter extends ArrayAdapter<AddAttendanceFragment.Stu
         // get view obj
         View view = convertView;
         // holder for the view
-        StudentAttendanceViewHolder holder = null;
+        StudentAttendanceViewHolder holder;
 
         // view doesn't exist
         if (view == null) {
-            // inflate (create an object) a item from item_course and store in view
+            // inflate (create an object) a item from item_add_attendance and store in view
             view = LayoutInflater.from(getContext()).inflate(R.layout.item_add_attendance, parent, false);
 
             // create new holder for the view
@@ -56,15 +56,13 @@ public class AddAttendanceAdapter extends ArrayAdapter<AddAttendanceFragment.Stu
             view.setTag(holder);
 
             // If CheckBox is toggled, update the studentAttendance obj it is tagged with.
-            holder.checkBox.setOnClickListener(new View.OnClickListener()
-            {
-                public void onClick(View v)
-                {   // get the checkbox
-                    CheckBox cb = (CheckBox) v;
-                    // get the student Attendance obj associated with that checkbox
-                    AddAttendanceFragment.StudentAttendance studentAttendance = (AddAttendanceFragment.StudentAttendance) cb.getTag();
-                    // set the student selection if check box is selected
-                    studentAttendance.setChecked(cb.isChecked());
+            holder.checkBox.setOnClickListener(v -> {
+                CheckBox cb = (CheckBox) v;
+                // get the student attendance obj associated with that checkbox
+                AddAttendanceFragment.StudentAttendance tagged = (AddAttendanceFragment.StudentAttendance) cb.getTag();
+                // set the student selection if check box is selected
+                if (tagged != null) {
+                    tagged.setChecked(cb.isChecked());
                 }
             });
         }
@@ -78,9 +76,11 @@ public class AddAttendanceAdapter extends ArrayAdapter<AddAttendanceFragment.Stu
         AddAttendanceFragment.StudentAttendance studentAttendance = getItem(position);
 
         // set attributes
-        holder.textView.setText(String.valueOf(studentAttendance.getId()));
-        holder.checkBox.setChecked(studentAttendance.isChecked());
-        holder.checkBox.setTag(studentAttendance);
+        if (studentAttendance != null) {
+            holder.textView.setText(String.valueOf(studentAttendance.getId()));
+            holder.checkBox.setChecked(studentAttendance.isChecked());
+            holder.checkBox.setTag(studentAttendance);
+        }
 
         // return item
         return view;

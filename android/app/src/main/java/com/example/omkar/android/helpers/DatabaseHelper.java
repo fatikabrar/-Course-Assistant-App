@@ -125,6 +125,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
 
     /**
+     * Delete a course together with all of its student rows
+     *
+     * @param courseCode course code of the course to delete
+     * @return number of course rows deleted (0 if the course was not found)
+     */
+    public int deleteCourse(String courseCode) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        int deleted = 0;
+        db.beginTransaction();
+        try {
+            db.delete(STUDENT_TABLE_NAME, "courseCode = ?", new String[]{courseCode});
+            deleted = db.delete(COURSE_TABLE_NAME, "courseCode = ?", new String[]{courseCode});
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        return deleted;
+    }
+
+
+    /**
      * Get student count for a course
      *
      * @param courseCode course code for that course

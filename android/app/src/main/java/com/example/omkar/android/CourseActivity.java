@@ -1,275 +1,132 @@
 package com.example.omkar.android;
 
-import android.app.FragmentManager;
-import android.app.FragmentTransaction;
-import android.app.Notification;
-import android.content.ContentUris;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.CalendarContract;
+import android.view.MenuItem;
+import android.view.View;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.Button;
-import android.widget.LinearLayout;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
 
 import com.example.omkar.android.fragments.AddAttendanceFragment;
-import com.example.omkar.android.fragments.AddNotificationFragment;
 import com.example.omkar.android.fragments.SearchByStudentIdFragment;
 import com.example.omkar.android.fragments.StudentDetailsFragment;
-import com.example.omkar.android.fragments.AddMarksFragment;
 import com.example.omkar.android.fragments.ViewAttendanceFragment;
-import com.example.omkar.android.interfaces.CourseViewInterface;
 
-public class CourseActivity extends AppCompatActivity implements CourseViewInterface {
+public class CourseActivity extends AppCompatActivity {
 
-    private String mCourseCode;
-    private String mCrEmail;
-    private String mTaEmail;
-    private String mCourseName;
-
-    private static final String EMAIL_BODY = "\n\nSent from: Course Assistant";
+    private String mCourseCode, mCourseName, mEmailCr, mEmailTa;
+    private String mMainTitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_course);
 
-        // Intent bundle for getting extra info
-        Bundle courseInfo = getIntent().getExtras();
-        mCourseCode = courseInfo.getString("courseCode");
-        mCrEmail = courseInfo.getString("emailCr");
-        mTaEmail = courseInfo.getString("emailTa");
-        mCourseName = courseInfo.getString("courseName");
+        Intent intent = getIntent();
+        mCourseCode = intent.getStringExtra("courseCode");
+        mCourseName = intent.getStringExtra("courseName");
+        mEmailCr = intent.getStringExtra("emailCr");
+        mEmailTa = intent.getStringExtra("emailTa");
 
-        // init methods
-        initToolbar(mCourseCode);
-        initButtons();
+        mMainTitle = mCourseCode + " - " + mCourseName;
+        initToolbar(mMainTitle);
+
+        findViewById(R.id.addAttendance).setOnClickListener(v ->
+                openFragment(new AddAttendanceFragment(), "Add Attendance Fragment"));
+        findViewById(R.id.viewAttendance).setOnClickListener(v ->
+                openFragment(new ViewAttendanceFragment(), "View Attendance Fragment"));
+        findViewById(R.id.viewStudentDetails).setOnClickListener(v ->
+                openFragment(new StudentDetailsFragment(), "Student Details Fragment"));
+        findViewById(R.id.searchByStudentId).setOnClickListener(v ->
+                openFragment(new SearchByStudentIdFragment(), "Search Student Fragment"));
+
+        // show the dashboard again when the last fragment is popped
+        getSupportFragmentManager().addOnBackStackChangedListener(() -> {
+            if (getSupportFragmentManager().getBackStackEntryCount() == 0) {
+                setViewHidden(false, 0);
+                initToolbar(mMainTitle);
+            }
+        });
     }
 
+    private void openFragment(Fragment fragment, String tag) {
+        setViewHidden(true, 0);
+        getSupportFragmentManager().beginTransaction()
+                .replace(R.id.fragContainer, fragment, tag)
+                .addToBackStack(tag)
+                .commit();
+    }
 
-    /**
-     * Set toolbar details
-     * @param title title for toolbar
-     */
-    @Override
+    // Called by the fragments
     public void initToolbar(String title) {
-        // Add toolbar support
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
-        ActionBar actionbar = getSupportActionBar();
-        // add home button in toolbar
-        actionbar.setDisplayHomeAsUpEnabled(true);
-        actionbar.setDisplayShowHomeEnabled(true);
-        // set title
-        actionbar.setTitle(title);
-    }
-
-
-    /**
-     * Hide activity view
-     * @param enabled true: hide, false: show
-     */
-    @Override
-    public void setViewHidden(boolean enabled, int color) {
-        LinearLayout courseView = findViewById(R.id.course_view);
-        LinearLayout l = findViewById(R.id.layout_course);
-        l.setBackgroundColor(getResources().getColor(color));
-        if (enabled) {
-            courseView.setVisibility(View.GONE);
-        }
-        else {
-            courseView.setVisibility(View.VISIBLE);
-            initToolbar(mCourseCode);
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setTitle(title);
         }
     }
 
-
-    /**
-     * initialize buttons in the cards of view
-     */
-    private void initButtons() {
-        // TODO: Remove redundant FragmentManager objects in each listener
-        // add attendance button
-        Button addAttendance = findViewById(R.id.addAttendance);
-        addAttendance.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                AddAttendanceFragment addAttendanceFragment = new AddAttendanceFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-                transaction.add(R.id.fragContainer, addAttendanceFragment, "Add Attendance Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("Add Attendance Fragment");
-                // commit this transaction
-                transaction.commit();
+    // Called by the fragments: hide the dashboard and show the fragment container (or the reverse)
+    public void setViewHidden(boolean hidden, int colorResId) {
+        View dashboard = findViewById(R.id.dashboardScrollView);
+        View container = findViewById(R.id.fragContainer);
+        if (dashboard != null) {
+            dashboard.setVisibility(hidden ? View.GONE : View.VISIBLE);
+        }
+        if (container != null) {
+            container.setVisibility(hidden ? View.VISIBLE : View.GONE);
+            if (hidden && colorResId != 0) {
+                try {
+                    container.setBackgroundColor(ContextCompat.getColor(this, colorResId));
+                } catch (Exception e) {
+                    container.setBackgroundColor(colorResId);
+                }
             }
-        });
-
-        // view attendance button
-        Button viewAttendance = findViewById(R.id.viewAttendance);
-        viewAttendance.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                ViewAttendanceFragment viewAttendanceFragment = new ViewAttendanceFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-                transaction.add(R.id.fragContainer, viewAttendanceFragment, "View Attendance Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("View Attendance Fragment");
-                // commit this transaction
-                transaction.commit();
-            }
-        });
-
-
-        // view student details button
-        Button viewStudentDetails = findViewById(R.id.viewStudentDetails);
-        viewStudentDetails.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                StudentDetailsFragment studentDetailsFragment = new StudentDetailsFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-                transaction.add(R.id.fragContainer, studentDetailsFragment, "Student Details Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("Student Details Fragment");
-                transaction.commit();
-            }
-        });
-
-        // search for a specific student's details
-        Button searchByStudentId = findViewById(R.id.searchByStudentId);
-        searchByStudentId.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                SearchByStudentIdFragment searchByStudentIdFragment = new SearchByStudentIdFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-                transaction.add(R.id.fragContainer, searchByStudentIdFragment, "Search By Student ID Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("Search By Student ID Fragment");
-                transaction.commit();
-            }
-        });
-
-        // add marks
-        Button addMarks = findViewById(R.id.addMarks);
-        addMarks.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                AddMarksFragment addMarksFragment = new AddMarksFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-
-                transaction.add(R.id.fragContainer, addMarksFragment, "Add Marks Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("Add Marks Fragment");
-                // commit this transaction
-                transaction.commit();
-            }
-        });
-
-        // add notification
-        Button addNotification = findViewById(R.id.addNotification);
-        addNotification.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Create a new fragment
-                AddNotificationFragment addNotificationFragment = new AddNotificationFragment();
-                // get transaction manager
-                FragmentManager manager = getFragmentManager();
-                // start transaction
-                FragmentTransaction transaction = manager.beginTransaction();
-
-                transaction.add(R.id.fragContainer, addNotificationFragment, "Add Notification Fragment");
-                // add this fragment to stack
-                transaction.addToBackStack("Add Notification Fragment");
-                // commit this transaction
-                transaction.commit();
-            }
-        });
-
-        // view notification
-        Button viewNotification = findViewById(R.id.viewNotification);
-        viewNotification.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                long startMillis = System.currentTimeMillis();
-                Uri.Builder builder = CalendarContract.CONTENT_URI.buildUpon();
-                builder.appendPath("time");
-                ContentUris.appendId(builder, startMillis);
-                Intent intent;
-                intent = new Intent(Intent.ACTION_VIEW).setData(builder.build());
-                startActivity(intent);
-            }
-        });
+        }
     }
 
-
-    // methods to contact CR and TA
-    // TODO: Limit send options to only email apps
-    public void contactMailCr(View v) {
-        Intent email = new Intent(android.content.Intent.ACTION_SEND);
-
-        email.setType("text/plain");
-        email.putExtra(android.content.Intent.EXTRA_EMAIL, new String[]{mCrEmail});
-        email.putExtra(android.content.Intent.EXTRA_SUBJECT, mCourseCode + ": " + mCourseName);
-        email.putExtra(android.content.Intent.EXTRA_TEXT, EMAIL_BODY);
-
-        startActivity(Intent.createChooser(email, "Send mail"));
-    }
-    public void contactMailTa(View v) {
-        Intent email = new Intent(android.content.Intent.ACTION_SEND);
-        email.setType("plain/text");
-        email.putExtra(android.content.Intent.EXTRA_EMAIL, new String[]{mTaEmail});
-        email.putExtra(android.content.Intent.EXTRA_SUBJECT, mCourseCode + ": " + mCourseName);
-        email.putExtra(android.content.Intent.EXTRA_TEXT, EMAIL_BODY);
-
-        startActivity(Intent.createChooser(email, "Send mail"));
+    // android:onClick handlers from activity_course.xml
+    public void contactMailCr(View view) {
+        sendMail(mEmailCr);
     }
 
+    public void contactMailTa(View view) {
+        sendMail(mEmailTa);
+    }
+
+    private void sendMail(String address) {
+        if (address == null || address.trim().isEmpty()) {
+            Toast.makeText(this, "No email address saved", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + address));
+        try {
+            startActivity(mail);
+        } catch (Exception e) {
+            Toast.makeText(this, "No email app found", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public String getCourseCode() { return mCourseCode; }
+    public String getCourseName() { return mCourseName; }
+    public String getEmailCr() { return mEmailCr; }
+    public String getEmailTa() { return mEmailTa; }
 
     @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int id = item.getItemId();
-
-        if (id == android.R.id.home) {
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
             onBackPressed();
             return true;
         }
-
         return super.onOptionsItemSelected(item);
-    }
-
-
-    @Override
-    public void onBackPressed() {
-
-        if(getFragmentManager().getBackStackEntryCount() > 0) {
-            getFragmentManager().popBackStack();
-        }
-        else {
-            super.onBackPressed();
-            finish();
-        }
     }
 }

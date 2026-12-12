@@ -1,9 +1,7 @@
 package com.example.omkar.android.fragments;
 
-import android.app.Fragment;
 import android.database.Cursor;
 import android.os.Bundle;
-import androidx.annotation.Nullable;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -12,6 +10,9 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ListView;
+
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
 
 import com.example.omkar.android.CourseActivity;
 import com.example.omkar.android.R;
@@ -25,37 +26,40 @@ import java.util.Comparator;
 /**
  * Created by omkar on 23-Mar-18.
  */
-
-public class StudentDetailsFragment extends Fragment{
-
+public class StudentDetailsFragment extends Fragment {
 
     // view of fragment
     View view;
     private DatabaseHelper mDatabaseHelper;
     private String mCourseCode;
     private ArrayList<String[]> mStudentDetailsList;
-    StudentDetailsAdapter mStudentDetailsAdapter;
-
+    private StudentDetailsAdapter mStudentDetailsAdapter;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         // configure Toolbar in Course Activity
         setHasOptionsMenu(true);
-        ((CourseActivity)getActivity()).initToolbar("Student Details");
-        ((CourseActivity)getActivity()).setViewHidden(true, R.color.white);
+        if (getActivity() != null) {
+            ((CourseActivity) getActivity()).initToolbar("Student Details");
+            ((CourseActivity) getActivity()).setViewHidden(true, R.color.white);
+        }
     }
-
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        view =  inflater.inflate(R.layout.fragment_student_details, container, false);
+        view = inflater.inflate(R.layout.fragment_student_details, container, false);
 
         mStudentDetailsList = new ArrayList<>();
+
         // get course code
-        Bundle courseInfo = getActivity().getIntent().getExtras();
-        mCourseCode = courseInfo.getString("courseCode");
-        Log.d("COURSE CODE", mCourseCode);
+        if (getActivity() != null && getActivity().getIntent() != null) {
+            Bundle courseInfo = getActivity().getIntent().getExtras();
+            if (courseInfo != null) {
+                mCourseCode = courseInfo.getString("courseCode");
+                Log.d("COURSE CODE", mCourseCode != null ? mCourseCode : "null");
+            }
+        }
 
         // get student count for this course
         mDatabaseHelper = DatabaseHelper.getInstance(getActivity());
@@ -65,7 +69,7 @@ public class StudentDetailsFragment extends Fragment{
 
         // get student information
         Cursor c = mDatabaseHelper.getStudentInfo();
-        if (c.moveToFirst()) {
+        if (c != null && c.moveToFirst()) {
             do {
                 // check for the course code
                 if (c.getString(0).equals(mCourseCode)) {
@@ -76,22 +80,32 @@ public class StudentDetailsFragment extends Fragment{
         }
 
         // fill mStudentsList with the information
-        for (int i = 0; i < studentCount; i++) {
-            // no of days attended
-            String dates = c.getString(3);
-            int dateCount = dates.length() - dates.replace(",", "").length();;
-            Log.d("DATE COUNT", String.valueOf(dateCount));
-            Log.d("DAY COUNT", String.valueOf(dayCount));
-            // add info
-            mStudentDetailsList.add(new String[]{String.valueOf(i + 1), String.valueOf(c.getFloat(1)), String.valueOf(c.getFloat(2)), dayCount != 0?String.valueOf((float)((dateCount * 100) / dayCount)):"0"});
-            if(!c.moveToNext()){break;}
-        }
-        c.close();
+        if (c != null) {
+            for (int i = 0; i < studentCount; i++) {
+                // no of days attended
+                String dates = c.getString(3);
+                int dateCount = dates.length() - dates.replace(",", "").length();
+                Log.d("DATE COUNT", String.valueOf(dateCount));
+                Log.d("DAY COUNT", String.valueOf(dayCount));
 
-        // return inflated view
+                // add info
+                float percentage = dayCount != 0 ? (float) ((dateCount * 100) / dayCount) : 0;
+                mStudentDetailsList.add(new String[]{
+                        String.valueOf(i + 1),
+                        String.valueOf(c.getFloat(1)),
+                        String.valueOf(c.getFloat(2)),
+                        String.valueOf(percentage)
+                });
+
+                if (!c.moveToNext()) {
+                    break;
+                }
+            }
+            c.close();
+        }
+
         return view;
     }
-
 
     @Override
     public void onActivityCreated(@Nullable Bundle savedInstanceState) {
@@ -99,10 +113,10 @@ public class StudentDetailsFragment extends Fragment{
 
         mStudentDetailsAdapter = new StudentDetailsAdapter(getActivity(), mStudentDetailsList);
         ListView studentDetailsList = view.findViewById(R.id.list_student_details);
-        studentDetailsList.setAdapter(mStudentDetailsAdapter);
-
+        if (studentDetailsList != null) {
+            studentDetailsList.setAdapter(mStudentDetailsAdapter);
+        }
     }
-
 
     /**
      * Sort mStudentDetailsList by marks
@@ -114,9 +128,10 @@ public class StudentDetailsFragment extends Fragment{
                 return Float.valueOf(s1[2]).compareTo(Float.valueOf(s2[2]));
             }
         });
-        mStudentDetailsAdapter.notifyDataSetChanged();
+        if (mStudentDetailsAdapter != null) {
+            mStudentDetailsAdapter.notifyDataSetChanged();
+        }
     }
-
 
     /**
      * Sort mStudentDetailsList by attendance %
@@ -128,33 +143,25 @@ public class StudentDetailsFragment extends Fragment{
                 return s2[3].compareTo(s1[3]);
             }
         });
-        mStudentDetailsAdapter.notifyDataSetChanged();
+        if (mStudentDetailsAdapter != null) {
+            mStudentDetailsAdapter.notifyDataSetChanged();
+        }
     }
 
-
-    /**
-     * Inflate menu items into views
-     * @param menu menu xml
-     * @param inflater inflater obj
-     */
     @Override
     public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
         inflater.inflate(R.menu.menu_overflow, menu);
         super.onCreateOptionsMenu(menu, inflater);
     }
 
-
-    /**
-     * Toolbar Item selection Handler
-     * @param item in toolbar
-     * @return true: to hold and exit, false: to fall through
-     */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
 
         if (id == android.R.id.home) {
-            getActivity().onBackPressed();
+            if (getActivity() != null) {
+                getActivity().onBackPressed();
+            }
             return true;
         } else if (id == R.id.sort_marks) {
             sortByMarks();
@@ -167,12 +174,13 @@ public class StudentDetailsFragment extends Fragment{
         return super.onOptionsItemSelected(item);
     }
 
-
     @Override
     public void onDestroy() {
         super.onDestroy();
         // Reset Course Activity Toolbar
-        ((CourseActivity)getActivity()).initToolbar("TITLE");
-        ((CourseActivity)getActivity()).setViewHidden(false, R.color.background);
+        if (getActivity() != null) {
+            ((CourseActivity) getActivity()).initToolbar("TITLE");
+            ((CourseActivity) getActivity()).setViewHidden(false, R.color.background);
+        }
     }
 }

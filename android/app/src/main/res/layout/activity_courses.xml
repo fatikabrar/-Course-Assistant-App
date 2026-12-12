@@ -25,16 +25,30 @@
                 android:layout_height="?attr/actionBarSize"
                 android:background="@color/colorPrimary"
                 android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                app:titleTextColor="@android:color/white" />
+                app:titleTextColor="@android:color/white"
+                app:popupTheme="@style/AppTheme.PopupOverlay"
+                />
+
+            <!-- Tabs: local courses / cloud courses -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/coursesTabLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/colorPrimary"
+                app:tabGravity="fill"
+                app:tabIndicatorColor="@android:color/white"
+                app:tabMode="fixed"
+                app:tabSelectedTextColor="@android:color/white"
+                app:tabTextColor="#CCFFFFFF" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
-        <!-- Courses list -->
+        <!-- Courses list (top margin = toolbar 64dp + tab bar 48dp) -->
         <ListView
             android:id="@+id/courses_list_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginTop="64dp"
+            android:layout_marginTop="112dp"
             android:divider="@android:color/transparent" />
 
         <!-- Floating action button -->
