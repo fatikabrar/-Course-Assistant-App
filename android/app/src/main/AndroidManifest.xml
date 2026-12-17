@@ -38,6 +38,13 @@
             android:name=".ForgotPasswordActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <provider
+            android:name=".offline.CourseProvider"
+            android:authorities="com.example.omkar.android.courses"
+            android:exported="false" />
+        <activity android:name=".web.BooksActivity" android:label="Books" />
+        <activity android:name=".web.BrowserActivity" android:label="Browser" />
+        <activity android:name=".web.MapActivity" android:label="Map" />
     </application>
 
 </manifest>

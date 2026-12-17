@@ -66,6 +66,7 @@ public class CoursesActivity extends AppCompatActivity implements CoursesViewInt
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_courses);
 
@@ -77,6 +78,14 @@ public class CoursesActivity extends AppCompatActivity implements CoursesViewInt
         initSideNav();
         initAddCourseFab();
         initTabs();
+
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("app_prefs", MODE_PRIVATE);
+        String last = prefs.getString("last_opened", "first time");
+        Toast.makeText(this, "Last opened: " + last, Toast.LENGTH_LONG).show();
+        prefs.edit()
+                .putString("last_opened", new java.util.Date().toString())
+                .apply();
     }
 
     private void displayCourses() {
@@ -313,6 +322,7 @@ public class CoursesActivity extends AppCompatActivity implements CoursesViewInt
             mTabLayout.getTabAt(0).select();
         }
     }
+
     public void setDrawerLocked(boolean locked) {
         if (mDrawerLayout != null) {
             int lockMode = locked ? DrawerLayout.LOCK_MODE_LOCKED_CLOSED : DrawerLayout.LOCK_MODE_UNLOCKED;
@@ -433,6 +443,25 @@ public class CoursesActivity extends AppCompatActivity implements CoursesViewInt
         String tag = "";
 
         String title = menuItem.getTitle() != null ? menuItem.getTitle().toString().toLowerCase() : "";
+        if (title.equals("map")) {
+            mDrawerLayout.closeDrawers();
+            startActivity(new Intent(this,
+                    com.example.omkar.android.web.MapActivity.class));
+            return;
+        }
+        if (title.equals("books")) {
+            mDrawerLayout.closeDrawers();
+            startActivity(new Intent(this,
+                    com.example.omkar.android.web.BooksActivity.class));
+            return;
+        }
+
+        if (title.equals("browser")) {
+            mDrawerLayout.closeDrawers();
+            startActivity(new Intent(this,
+                    com.example.omkar.android.web.BrowserActivity.class));
+            return;
+        }
 
         if (title.contains("logout") || title.contains("sign out") || title.contains("signout")) {
             com.firebase.ui.auth.AuthUI.getInstance()

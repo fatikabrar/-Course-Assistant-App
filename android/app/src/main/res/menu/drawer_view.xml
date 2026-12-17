@@ -26,6 +26,18 @@
 
     </group>
     <item
+        android:id="@+id/nav_browser"
+        android:icon="@android:drawable/ic_menu_compass"
+        android:title="Browser" />
+    <item
+        android:id="@+id/nav_books"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Books" />
+    <item
+        android:id="@+id/nav_map"
+        android:icon="@android:drawable/ic_menu_mapmode"
+        android:title="Map" />
+    <item
         android:id="@+id/nav_logout"
         android:title="Logout"
         android:icon="@drawable/ic_menu" />
